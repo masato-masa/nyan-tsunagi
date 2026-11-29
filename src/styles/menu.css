@@ -42,6 +42,7 @@
 }
 .level-card {
   min-width: 0;
+  min-height: 0; /* 共通の 64px が 5 列だと 320px 幅で となりに かさなる */
   padding: 0;
   gap: 2px;
 }

@@ -284,17 +284,17 @@ export const SLOTS: Slot[][] = [
   // W2 かべ
   [S(5, 5, 4, 0, { walls: 2 }), S(5, 5, 4, 1, { walls: 3 }), S(6, 6, 5, 1, { walls: 3 }), S(6, 6, 5, 1, { walls: 4 }), S(6, 6, 6, 2, { walls: 4 })],
   // W3 はし
-  [S(5, 5, 4, 0, { bridges: 1 }), S(5, 5, 5, 1, { bridges: 1 }), S(6, 6, 5, 1, { bridges: 1 }), S(6, 6, 6, 1, { bridges: 2 }), S(6, 6, 6, 2, { bridges: 2 })],
+  [S(5, 5, 4, 0, { bridges: 1 }), S(5, 5, 5, 1, { bridges: 1 }), S(6, 6, 5, 1, { bridges: 1 }), S(6, 6, 6, 2, { bridges: 2 }), S(6, 6, 6, 2, { bridges: 2 })],
   // W4 まっすぐ
-  [S(5, 5, 4, 0, { straights: 2 }), S(6, 6, 5, 1, { straights: 3 }), S(6, 6, 6, 1, { straights: 3 }), S(7, 7, 6, 1, { straights: 3 }), S(7, 7, 7, 2, { straights: 4 })],
+  [S(5, 5, 4, 1, { straights: 2 }), S(6, 6, 5, 1, { straights: 3 }), S(6, 6, 6, 2, { straights: 3 }), S(7, 7, 6, 2, { straights: 3 }), S(7, 7, 7, 2, { straights: 4 })],
   // W5 たくさんの猫
-  [S(6, 6, 7, 0), S(6, 6, 8, 1), S(7, 7, 8, 1), S(7, 7, 9, 1), S(8, 8, 9, 2)],
+  [S(6, 6, 7, 1), S(6, 6, 8, 1), S(7, 7, 8, 2), S(7, 7, 9, 2), S(8, 8, 9, 2)],
   // W6 かべ と はし
-  [S(7, 7, 6, 0, { walls: 2, bridges: 1 }), S(7, 7, 6, 1, { walls: 3, bridges: 1 }), S(7, 7, 7, 1, { walls: 3, bridges: 2 }), S(8, 8, 7, 1, { walls: 4, bridges: 2 }), S(8, 8, 8, 2, { walls: 4, bridges: 2 })],
+  [S(7, 7, 7, 1, { walls: 2, bridges: 1 }), S(8, 8, 7, 1, { walls: 3, bridges: 1 }), S(8, 8, 7, 2, { walls: 3, bridges: 2 }), S(8, 8, 8, 2, { walls: 4, bridges: 2 }), S(8, 8, 8, 2, { walls: 4, bridges: 2 })],
   // W7 はし と まっすぐ
-  [S(8, 8, 7, 0, { bridges: 1, straights: 2 }), S(8, 8, 7, 1, { bridges: 2, straights: 2 }), S(8, 8, 8, 1, { walls: 2, bridges: 2, straights: 3 }), S(8, 8, 8, 1, { bridges: 2, straights: 3 }), S(8, 8, 8, 2, { walls: 3, bridges: 2, straights: 3 })],
+  [S(8, 8, 7, 1, { bridges: 1, straights: 2 }), S(8, 8, 7, 2, { bridges: 2, straights: 2 }), S(8, 8, 8, 2, { walls: 2, bridges: 2, straights: 3 }), S(8, 8, 8, 2, { bridges: 2, straights: 3 }), S(8, 8, 8, 3, { walls: 3, bridges: 2, straights: 3 })],
   // W8 ぜんぶ
-  [S(8, 8, 8, 1, { walls: 3, bridges: 1, straights: 3 }), S(9, 9, 9, 1, { walls: 4, bridges: 2, straights: 3 }), S(9, 9, 9, 1, { walls: 5, bridges: 2, straights: 4 }), S(9, 9, 9, 2, { walls: 6, bridges: 2, straights: 4 }), S(9, 9, 9, 3, { walls: 6, bridges: 2, straights: 4 })],
+  [S(8, 8, 8, 2, { walls: 3, bridges: 1, straights: 3 }), S(9, 9, 9, 2, { walls: 4, bridges: 2, straights: 3 }), S(9, 9, 9, 2, { walls: 5, bridges: 2, straights: 4 }), S(9, 9, 9, 3, { walls: 6, bridges: 2, straights: 4 }), S(9, 9, 9, 3, { walls: 6, bridges: 2, straights: 4 })],
 ];
 
 export const seedOf = (world: number, level: number, attempt: number): number => hash2(world * 100 + level, attempt + 7919);

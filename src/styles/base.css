@@ -26,17 +26,3 @@ body {
 .star.on {
   color: var(--star);
 }
-
-/* 遊びかたが 長いので、小さい画面では シートの中で スクロールする */
-.sheet .help-list {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-}
-@media (max-height: 640px) {
-  .sheet .help-list {
-    font-size: 13px;
-    line-height: 1.55;
-  }
-}

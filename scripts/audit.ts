@@ -12,9 +12,11 @@
 //  I でたらめ  でたらめにのばした 成功率（正解の道をたどる確率を 厳密に出す）が ワールド順に 下がる。実測（モンテカルロ）と 厳密値が 合う
 //  J 再現      面の seed から 同じ盤・同じ解が 作り直せる
 //  K 補間      指の移動の補間（lineCells）が つながっている
+//  L 狙い      ゆびの位置 → マス（src/aim.ts）。中心線を なぞれば 全 40 面の解が そろう。境目の ぶれでは となりへ 入らない。斜めの かどぎわは 直前の行・列に そろう
 import { readFileSync } from 'node:fs';
 import { K_BRIDGE, K_END, K_SH, K_SV, K_WALL, DR, DC, compile, isSolution, tracePaths, type Compiled, type LevelDef } from '../src/logic.ts';
 import { Play, lineCells } from '../src/play.ts';
+import { Stroke, aimCell, snapStart } from '../src/aim.ts';
 import { analyze, solve } from '../src/solver.ts';
 import { hint, solEdges } from '../src/human.ts';
 import { mulberry32 } from '../src/rng.ts';
@@ -445,7 +447,10 @@ data.forEach((w) => {
     check(b.tier >= a.tier, `${b.id} 手筋の段が 下がる`);
   }
 });
-console.log('  盤のマス数・猫の組・手筋の段が ワールド内で 減らない');
+const hi = data.map((w) => w.levels.filter((l) => l.tier >= 2).length);
+check(hi.reduce((x, y) => x + y, 0) >= 16, `段 2 以上の面が 少ない（${hi.reduce((x, y) => x + y, 0)} / 40）`);
+for (let i = 2; i < 8; i++) check(hi[i]! >= hi[i - 1]!, `W${i + 1} の 段 2 以上の面（${hi[i]}）が W${i} より 減る`);
+console.log(`  盤のマス数・猫の組・手筋の段が ワールド内で 減らない。段 2 以上の面 ${hi.join(' / ')}（計 ${hi.reduce((x, y) => x + y, 0)}）`);
 
 // ---------------------------------------------------------------- H 新要素
 section('H 新要素');
@@ -535,6 +540,45 @@ section('K 補間');
   }
   check(bad === 0, `補間が つながっていない ${bad}`);
   console.log('  ランダムな 2 点 4000 組で 補間した マス列が 1 マスずつ つながり 終点に着く（ななめは かどを はさむ）');
+}
+
+// ---------------------------------------------------------------- L 狙い
+section('L 狙い');
+{
+  let bad = 0;
+  for (const l of levels) {
+    const C = compile(l);
+    const t = Math.floor(306 / l.cols);
+    const play = new Play(C);
+    const ctr = (c: number): [number, number] => [((c % C.cols) + 0.5) * t, (Math.floor(c / C.cols) + 0.5) * t];
+    for (let k = 1; k <= C.k; k++) {
+      const sol = l.sol[k]!;
+      const [x0, y0] = ctr(sol[0]!);
+      const st = new Stroke(play, C, k, snapStart(x0, y0, t, C.rows, C.cols, (c) => play.canPick(c) > 0));
+      st.origin(x0, y0);
+      play.pick(sol[0]!);
+      for (let i = 1; i < sol.length; i++) {
+        const [x, y] = ctr(sol[i]!);
+        st.pointer(x, y, t, C.rows, C.cols);
+      }
+      if (JSON.stringify(play.paths[k]) !== JSON.stringify(sol)) bad++;
+    }
+    if (!play.solved()) bad++;
+  }
+  check(bad === 0, `中心線を なぞっても そろわない ${bad}`);
+  const t = 34;
+  const at = (r: number, c: number, dx: number, dy: number): [number, number] => [c * t + dx, r * t + dy];
+  // 境目を 3px だけ こえても、となりへは 入らない（9×9 の 中ほど (4,4) にいる）
+  const from = 4 * 9 + 4;
+  check(aimCell(...at(4, 5, 3, 17), t, 9, 9, from) === from, '境目を 3px こえて 動いた');
+  check(aimCell(...at(4, 5, 6, 17), t, 9, 9, from) === 4 * 9 + 5, '境目を 6px こえても 動かない');
+  // 角ぎわ: 横へ 出たとき 縦の 3px のずれは 行を 変えない
+  check(aimCell(...at(5, 5, 8, 2), t, 9, 9, from) === 4 * 9 + 5 || Math.floor(aimCell(...at(5, 5, 8, 2), t, 9, 9, from) / 9) === 4, '角ぎわの 斜めとび');
+  // つかめない マスを 押しても、枠のすぐ外に つかめる マスが あれば そこへ 吸着
+  const pick = (c: number): boolean => c === 4 * 9 + 5;
+  check(snapStart(...at(4, 4, 32, 17), t, 9, 9, pick) === 4 * 9 + 5, '吸着しない');
+  check(snapStart(...at(4, 4, 20, 17), t, 9, 9, pick) === 4 * 9 + 4, '遠くても 吸着した');
+  console.log('  なぞれば 全 40 面が そろう。境目 3px は 無視・6px で 入る。角ぎわの 斜めは 行を そろえる。吸着は 枠の外 5px まで');
 }
 
 // ---------------------------------------------------------------- まとめ

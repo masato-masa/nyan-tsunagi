@@ -4,7 +4,7 @@ import { starsOf } from '../logic.ts';
 // 他のゲームと被らない接頭辞（nyantsunagi:）。クリア・★は面の番号（1-1〜8-5）に付く。
 // 途中のようす（KEY_SAVE）は「猫ごとの道（マスの番号の列）」と 使ったヒントの数。面を作り直したら v を上げて捨てる。
 const KEY = 'nyantsunagi:v1';
-const KEY_SAVE = 'nyantsunagi:save:v1';
+const KEY_SAVE = 'nyantsunagi:save:v2';
 type Rec = { stars: 1 | 2 | 3 };
 /** 途中のようす。p = 猫 1..k の道、h = ここまでに 見たヒントの数 */
 export interface Saved {

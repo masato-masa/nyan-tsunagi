@@ -1,6 +1,7 @@
 import { getLevel, nextLevelId, worldIndexOf } from '../../levels.ts';
 import { K_BRIDGE, K_END, K_SH, K_SV, K_WALL, WORLD_CONF, compile } from '../../logic.ts';
-import { Play, lineCells, type MoveResult } from '../../play.ts';
+import { Stroke, rawCell, snapStart } from '../../aim.ts';
+import { Play, type MoveResult } from '../../play.ts';
 import { hint as getHint, solEdges, type Hint } from '../../human.ts';
 import { CAT_COLORS, YARN_DASH, bridgeMark, catSvg, straightMark, wallSvg } from '../art.ts';
 import { iconBack, iconGear, iconHelp, iconHint, iconReset, iconUndo } from '../icons.ts';
@@ -323,24 +324,18 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     cell: number;
     k: number;
     started: boolean;
-    last: number; // 直前の ゆびの マス（盤の外 = -1）
+    pick: number; // つかむ マス（きわを おさえたら 近くの 猫へ 吸着）
+    stroke: Stroke;
     before: string;
     snap: number[][];
     moved: boolean;
   }
   let drag: Drag | null = null;
-  const cellAt = (ev: PointerEvent): number => {
+  const boardXY = (ev: PointerEvent): [number, number] => {
     const r = board.getBoundingClientRect();
-    const x = ev.clientX - r.left;
-    const y = ev.clientY - r.top;
-    const c = Math.floor(x / t);
-    const rr = Math.floor(y / t);
-    if (c < 0 || c >= cols || rr < 0 || rr >= rows) return -1;
-    return rr * cols + c;
+    return [ev.clientX - r.left, ev.clientY - r.top];
   };
-  const applyMove = (k: number, cell: number): MoveResult => {
-    const before = play.paths[k]!.length;
-    const r = play.moveTo(k, cell);
+  const onStrokeMove = (r: MoveResult, before: number): void => {
     if (r.kind === 'advance' || r.kind === 'complete') {
       if (r.kind === 'advance') sfx.step(before);
       if (r.cut.length) {
@@ -352,30 +347,6 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       sfx.back();
       drag!.moved = true;
     } else if (r.kind === 'blocked') sfx.miss();
-    return r;
-  };
-  const feed = (to: number): void => {
-    const d = drag!;
-    if (to < 0) {
-      d.last = -1;
-      return;
-    }
-    if (d.last < 0) {
-      d.last = to;
-      applyMove(d.k, to);
-      return;
-    }
-    if (to === d.last) return;
-    const head = (): number => {
-      const p = play.paths[d.k]!;
-      return p[p.length - 1]!;
-    };
-    const prefer = (corner: number): boolean => play.dir(head(), corner) >= 0 && C.kind[corner] !== K_WALL;
-    for (const cell of lineCells(C, d.last, to, prefer)) {
-      const r = applyMove(d.k, cell);
-      if (r.kind === 'blocked') break;
-    }
-    d.last = to;
   };
   const afterMove = (): void => {
     renderPaths();
@@ -385,11 +356,13 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
   };
   const onDown = (ev: PointerEvent): void => {
     if (cleared || drag || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-    const cell = cellAt(ev);
+    const [x, y] = boardXY(ev);
+    const cell = rawCell(x, y, t, rows, cols);
     if (cell < 0) return;
     clearHint();
     if (!msgEl.classList.contains('note')) setMsg(baseMsg());
-    const k = play.canPick(cell);
+    const pickCell = snapStart(x, y, t, rows, cols, (c) => play.canPick(c) > 0);
+    const k = play.canPick(pickCell);
     if (!k) return;
     ev.preventDefault();
     try {
@@ -397,7 +370,11 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     } catch {
       /* 無視 */
     }
-    drag = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, cell, k, started: false, last: cell, before: JSON.stringify(play.paths), snap: play.snapshot(), moved: false };
+    drag = {
+      id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, cell, k, started: false, pick: pickCell,
+      stroke: new Stroke(play, C, k, pickCell, onStrokeMove), before: JSON.stringify(play.paths), snap: play.snapshot(), moved: false,
+    };
+    drag.stroke.origin(x, y);
     sfx.pick();
   };
   const onMove = (ev: PointerEvent): void => {
@@ -406,13 +383,16 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     if (!d.started) {
       if (Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < DRAG_PX) return;
       d.started = true;
-      play.pick(d.cell);
+      play.pick(d.pick);
       activeK = d.k;
       d.moved = true;
       if (doneSet.has(d.k)) syncCats(false);
     }
     const evs = (ev as PointerEvent & { getCoalescedEvents?: () => PointerEvent[] }).getCoalescedEvents?.() ?? [];
-    for (const e of evs.length ? evs : [ev]) feed(cellAt(e));
+    for (const e of evs.length ? evs : [ev]) {
+      const [x, y] = boardXY(e);
+      d.stroke.pointer(x, y, t, rows, cols);
+    }
     afterMove();
   };
   const onUp = (ev: PointerEvent): void => {
