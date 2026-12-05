@@ -24,16 +24,8 @@ function openSheet(body: string, wire?: (root: HTMLElement, close: () => void) =
 
 export function openHelpSheet(): void {
   openSheet(
-    `<h2 class="sheet-title">遊びかた</h2>
-     <ul class="help-list">
-       <li><b>同じ番号・同じ柄の 猫</b>を 毛糸の道で つなぐ。猫を ゆびで おさえて、そのまま なぞると 道が のびる。</li>
-       <li>道は <b>かべ以外の ぜんぶの マス</b>を うめる。道どうしは 交われない。</li>
-       <li>別の猫の 道の上を なぞると、その道は そこから 先が 切れる。自分の道へ もどると 巻き戻る。</li>
-       <li><b>はし</b>（＋の マス）は、たての道と よこの道が 1 本ずつ まっすぐ 交わる。どちらも とおす。</li>
-       <li><b>矢印</b>（↔ ↕）の マスは 矢印の 向きに まっすぐ とおりぬける。曲がれない。</li>
-       <li>猫を タップすると その猫の 道が きえる。「ひとつもどす」「やりなおし」も つかえる。</li>
-       <li>こまったら ヒント。「手筋」の 名前と 理由が 出て、次の 1 マスが 光る。つかうと ★が へる。</li>
-     </ul>
+    `<h2 class="sheet-title">遊び方</h2>
+     <ul class="help-list" style="list-style:none;padding-left:0"><li>同じ番号の猫を毛糸の道でつなぎます。道は壁以外のすべてのマスを埋め、交差できません。</li></ul>
      <button class="sheet-btn sheet-close" type="button">とじる</button>`,
   );
 }
