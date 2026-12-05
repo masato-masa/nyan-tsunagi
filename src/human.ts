@@ -17,30 +17,30 @@ export interface Hint {
 }
 
 const WHY_TEXT: Record<string, string> = {
-  degree: 'ここを とおらないと、どこかの マスが うめられなくなる',
-  reach: 'ここを とおらないと、ある猫が 相手に とどかなくなる',
-  loop: 'ここを とおらないと、道が ぐるっと 輪に なってしまう',
-  color: 'ここを とおらないと、ちがう猫の道が ぶつかってしまう',
+  degree: 'ここを通らないと、どこかのマスがうめられなくなる',
+  reach: 'ここを通らないと、ある猫が相手にとどかなくなる',
+  loop: 'ここを通らないと、道がぐるっと輪になってしまう',
+  color: 'ここを通らないと、違う猫の道がぶ使ってしまう',
 };
 
 /** 1 つの 手順（辺を通る）の 名前と 理由 */
 export function explain(C: Compiled, s: Step): { name: string; text: string; why: number } {
-  if (s.rule === 'probe') return { name: 'ひとつ 先を よむ', text: WHY_TEXT[s.why] ?? 'ここを とおらないと つじつまが 合わない', why: -1 };
+  if (s.rule === 'probe') return { name: '一つ先をよむ', text: WHY_TEXT[s.why] ?? 'ここを通らないと辻褄が合わない', why: -1 };
   const cell = s.node >= 0 ? s.node % C.n : -1;
   if (s.rule === 'need' && cell >= 0) {
     const kd = C.kind[cell]!;
-    if (kd === K_SH || kd === K_SV) return { name: 'まっすぐマス', text: '矢印の マスは 曲がれない。矢印の 向きに そのまま ぬける', why: cell };
-    if (kd === K_BRIDGE) return { name: 'はしは まっすぐ', text: 'はしは たても よこも 1 本ずつ まっすぐ とおりぬける', why: cell };
+    if (kd === K_SH || kd === K_SV) return { name: 'まっすぐマス', text: '矢印のマスは曲がれない。矢印の向きにそのまま抜ける', why: cell };
+    if (kd === K_BRIDGE) return { name: 'はしはまっすぐ', text: 'はしは縦も横も 1 本ずつまっすぐとおり抜ける', why: cell };
     let open = 0;
     for (let d = 0; d < 4; d++) if (C.nbr[cell * 4 + d]! >= 0) open++;
-    if (kd === K_END) return { name: '猫の 出口', text: 'この猫の まわりで あいているのは ここだけ', why: cell };
-    if (open === 2) return { name: 'かどは 曲がる', text: 'この マスは 2 方向しか ひらいていないので、両方へ のびる', why: cell };
-    if (open === 3) return { name: 'へり・かべぎわ', text: 'へり（かべぎわ）の マスで 1 方向 ふさがった。のこりの 2 方向へ のびる', why: cell };
-    return { name: '行きどまりを さける', text: 'ほかの となりは ふさがっている。ここを とおらないと 行きどまり', why: cell };
+    if (kd === K_END) return { name: '猫の出口', text: 'この猫の周りで空いているのはここだけ', why: cell };
+    if (open === 2) return { name: 'かどは曲がる', text: 'このマスは 2 方向しかひらいていないので、両方へのびる', why: cell };
+    if (open === 3) return { name: 'へり・壁際', text: 'へり（壁際）のマスで 1 方向ふさがった。残りの 2 方向へのびる', why: cell };
+    return { name: '行きどまりをさける', text: '他の隣はふさがっている。ここを通らないと行きどまり', why: cell };
   }
-  if (s.rule === 'loop') return { name: '輪を つくらない', text: 'ここを つなぐと 道が 輪に なってしまう', why: -1 };
-  if (s.rule === 'color') return { name: 'ちがう猫は つなげない', text: 'ちがう猫の 道どうしは つなげない', why: -1 };
-  return { name: 'もう そろった', text: 'このマスは 道が そろったので ほかへは のびない', why: cell };
+  if (s.rule === 'loop') return { name: '輪をつくらない', text: 'ここをつなぐと道が輪になってしまう', why: -1 };
+  if (s.rule === 'color') return { name: '違う猫はつなげない', text: '違う猫の道どうしはつなげない', why: -1 };
+  return { name: 'もう揃った', text: 'このマスは道が揃ったのでほかへはのびない', why: cell };
 }
 
 /** 猫 k の道の頭になれる マス */
@@ -72,7 +72,7 @@ export function hint(C: Compiled, def: LevelDef, paths: number[][], solOn: Uint8
     for (let i = 0; i + 1 < p.length; i++) {
       const e = cellEdge(C, p[i]!, p[i + 1]!);
       if (e >= 0 && !solOn[e]) {
-        return { ...none, kind: 'wrong', e, from: p[i]!, to: p[i + 1]!, name: 'ここから ちがうかも', text: 'この先は 正しい道では ないよ。ここまで もどしてみよう', cells: p.slice(i) };
+        return { ...none, kind: 'wrong', e, from: p[i]!, to: p[i + 1]!, name: 'ここから違うかも', text: 'この先は正しい道ではないよ。ここまで戻してみよう', cells: p.slice(i) };
       }
     }
   }
@@ -118,7 +118,7 @@ export function hint(C: Compiled, def: LevelDef, paths: number[][], solOn: Uint8
     const h = incident(e);
     if (h < 0) continue;
     const to = C.eu[e] === h ? C.ev[e]! : C.eu[e]!;
-    return { kind: 'edge', e, from: h, to, name: 'ここしか ない', text: 'ほかの 行き方では どこかが つながらなくなる', why: -1, tier: 1, cells: [h, to] };
+    return { kind: 'edge', e, from: h, to, name: 'ここしかない', text: '他の行き方ではどこかがつながらなくなる', why: -1, tier: 1, cells: [h, to] };
   }
   return none;
 }

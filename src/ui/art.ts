@@ -99,5 +99,5 @@ export function heroHtml(): string {
       `<path d="${path}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round" stroke-dasharray="${YARN_DASH[k] || '1 9'}" />`;
     cats += `<g class="hero-cat hero-cat${i}" transform="translate(0 ${r * t})"><g class="hero-cat-in">${catInner(k, true)}</g></g><g class="hero-cat hero-cat${i}" transform="translate(300 ${r * t})"><g class="hero-cat-in">${catInner(k, true)}</g></g>`;
   });
-  return `<div class="hero" role="img" aria-label="毛糸の道で つながる 猫たちの絵"><svg class="hero-svg" viewBox="0 0 400 300">${bg}${yarn}${cats}</svg></div>`;
+  return `<div class="hero" role="img" aria-label="毛糸の道でつながる猫たちの絵"><svg class="hero-svg" viewBox="0 0 400 300">${bg}${yarn}${cats}</svg></div>`;
 }

@@ -57,7 +57,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     <div class="app game-screen">
       <header class="header">
         <div class="header-row">
-          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="もどる">${iconBack()}</button></div>
+          <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="戻る">${iconBack()}</button></div>
           <h1 class="title">ステージ ${level.id}</h1>
           <div class="header-actions">
             <button class="icon-btn help-btn" type="button" aria-label="遊びかた">${iconHelp()}</button>
@@ -69,22 +69,22 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
           <span class="stat"><span class="stat-label">うめた</span><span class="stat-num filled">0</span><span class="stat-label">/ ${play.totalVisits()}</span></span>
         </div>
       </header>
-      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。同じ猫を 毛糸の道で つなぐ。猫から ゆびで なぞって 道を のばす"></svg></div></div>
+      <div class="board-wrap"><div class="stage"><svg class="board" xmlns="${SVGNS}" role="img" aria-label="盤。同じ猫を毛糸の道でつなぐ。猫からゆびでなぞって道をのばす"></svg></div></div>
       <p class="msg" aria-live="polite"></p>
       <p class="sr-only" aria-live="polite"></p>
       <footer class="footer tools">
-        <button class="tool undo-btn" type="button" aria-label="ひとつもどす" disabled>${iconUndo()}</button>
-        <button class="tool retry-btn" type="button" aria-label="やりなおし">${iconReset()}</button>
+        <button class="tool undo-btn" type="button" aria-label="一つ戻す" disabled>${iconUndo()}</button>
+        <button class="tool retry-btn" type="button" aria-label="やり直し">${iconReset()}</button>
         <button class="tool hint-btn" type="button" aria-label="ヒント">${iconHint()}</button>
       </footer>
       <div class="overlay game-message" hidden>
         <div class="sheet message-card">
-          <p class="message-title">ぜんぶ つながった！</p>
+          <p class="message-title">全部つながった！</p>
           <p class="message-stars"></p>
           <p class="message-sub"></p>
           <div class="message-buttons">
-            <button class="sheet-btn next-btn" type="button">つぎへ</button>
-            <button class="sheet-btn quiet again-btn" type="button">もういちど</button>
+            <button class="sheet-btn next-btn" type="button">次へ</button>
+            <button class="sheet-btn quiet again-btn" type="button">もう一度</button>
             <button class="sheet-btn quiet select-btn" type="button">ステージへ</button>
           </div>
         </div>
@@ -269,7 +269,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
         setHappy(k, true);
         if (announce) {
           sfx.connect();
-          srEl.textContent = `${play.doneCount()} 組 つながった`;
+          srEl.textContent = `${play.doneCount()} 組つながった`;
         }
       } else if (!d && doneSet.has(k)) {
         doneSet.delete(k);
@@ -307,7 +307,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
         stage.appendChild(sp);
       }
     }
-    srEl.textContent = 'ぜんぶ つながった！';
+    srEl.textContent = '全部つながった！';
     overlayTimer = window.setTimeout(() => {
       if (disposed) return;
       q('.message-stars').innerHTML = stars(s);
@@ -464,7 +464,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
     clearHint();
     const h = getHint(C, level, play.paths, solOn);
     if (h.kind === 'done') {
-      setMsg('もう ぜんぶ つながっているよ', true, 3000);
+      setMsg('もう全部つながっているよ', true, 3000);
       return;
     }
     sfx.hint();
