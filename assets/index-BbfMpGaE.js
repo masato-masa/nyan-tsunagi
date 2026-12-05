@@ -54,7 +54,6 @@
         <div class="home">
           <div class="home-hero">${is()}</div>
           <h1 class="home-title">にゃんつなぎ</h1>
-          <p class="home-sub">同じ猫を毛糸でつなごう</p>
           <div class="home-buttons">
             <button class="home-btn primary resume-btn" type="button">${r>0?"続きから":"始める"}</button>
             <button class="home-btn select-btn" type="button">ステージを選ぶ</button>
