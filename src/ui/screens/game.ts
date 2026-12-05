@@ -1,4 +1,4 @@
-import { getLevel, nextLevelId, worldIndexOf } from '../../levels.ts';
+import { getLevel, nextLevelId, worldIndexOf, ALL_LEVELS } from '../../levels.ts';
 import { K_BRIDGE, K_END, K_SH, K_SV, K_WALL, WORLD_CONF, compile } from '../../logic.ts';
 import { Stroke, rawCell, snapStart } from '../../aim.ts';
 import { Play, type MoveResult } from '../../play.ts';
@@ -9,6 +9,9 @@ import { openHelpSheet, openSettingsSheet } from '../sheets.ts';
 import { sfx } from '../sfx.ts';
 import type { Deps } from '../types.ts';
 
+
+/** 画面の見出し用: 全ステージを通した番号（1 始まり） */
+const stageNo = (id: string): number => ALL_LEVELS.findIndex((l) => l.id === id) + 1;
 const stars = (n: number): string => [0, 1, 2].map((i) => `<span class="star${i < n ? ' on' : ''}">★</span>`).join('');
 const reduced = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -58,7 +61,7 @@ export function renderGame(root: HTMLElement, levelId: string, deps: Deps): () =
       <header class="header">
         <div class="header-row">
           <div class="header-left"><button class="icon-btn back-btn" type="button" aria-label="戻る">${iconBack()}</button></div>
-          <h1 class="title">ステージ ${level.id}</h1>
+          <h1 class="title">ステージ ${stageNo(level.id)}</h1>
           <div class="header-actions">
             <button class="icon-btn help-btn" type="button" aria-label="遊びかた">${iconHelp()}</button>
             <button class="icon-btn settings-btn" type="button" aria-label="設定">${iconGear()}</button>
