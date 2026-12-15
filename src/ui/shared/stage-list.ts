@@ -45,7 +45,7 @@ export function openStageSheet(o: StageSheetOptions): () => void {
   overlay.className = 'overlay';
   overlay.innerHTML = `<div class="sheet sheet-levels"><h2 class="sheet-title">${o.title ?? 'ステージ'}</h2><div class="sheet-list stage-list">${rows}</div><button class="sheet-btn sheet-close" type="button">とじる</button></div>`;
   document.body.appendChild(overlay);
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const card = overlay.firstElementChild as HTMLElement;
   if (!calm && overlay.animate) {
     overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });

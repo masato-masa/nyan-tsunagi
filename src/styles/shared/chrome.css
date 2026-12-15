@@ -274,7 +274,7 @@ textarea {
   gap: 0;
 }
 
-/* ホーム右上。設定だけを置く（遊びかたはプレイ画面の ? に集約する）。 */
+/* ホーム右上。遊びかた（?）と設定を、プレイ画面のヘッダーと同じ並び（? が左、設定が右）で置く。 */
 .home-top {
   position: absolute;
   top: calc(16px + env(safe-area-inset-top));
@@ -795,4 +795,82 @@ textarea {
     font-weight: 700;
     z-index: 9999;
   }
+}
+
+/* ---- ヒントの残り回数バッジ（アプリ版のみ。hint-quota.ts が data-hint-left を付ける）----
+   数字 = 今のステージで残っている無料のヒント。0 のときは「AD」（広告を見るとヒント 1 回）。 */
+.tool[data-hint-left] {
+  position: relative;
+}
+.tool[data-hint-left]::before {
+  content: attr(data-hint-left);
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 800 12px/1 var(--font, system-ui, sans-serif);
+  box-shadow: 0 1px 4px rgb(75 68 112 / 0.3);
+  pointer-events: none;
+}
+.tool[data-hint-left='AD']::before {
+  background: #e8964a;
+  font-size: 11px;
+}
+
+/* ヒントの広告の案内（hint-quota.ts） */
+.hint-ad-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(60 50 70 / 0.35);
+}
+.hint-ad-card {
+  width: min(320px, 100%);
+  padding: 22px 20px 18px;
+  border-radius: var(--card-radius, 16px);
+  background: var(--surface, #fff);
+  color: var(--title);
+  box-shadow: 0 8px 28px rgb(75 68 112 / 0.28);
+  text-align: center;
+}
+.hint-ad-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.hint-ad-text {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.hint-ad-row {
+  display: flex;
+  gap: 10px;
+}
+.hint-ad-row button {
+  flex: 1;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  font: 700 15px/1 var(--font, system-ui, sans-serif);
+  cursor: pointer;
+}
+.hint-ad-no {
+  background: var(--bg);
+  color: var(--title);
+}
+.hint-ad-yes {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
